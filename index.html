@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AI Hour To Go · The Quiz</title>
+<link rel="stylesheet" href="pd-brand.css">
+<style>
+  /* Self-contained fallback tokens — pd-brand.css bleibt Source of Truth (Serif-Fallback-Gotcha) */
+  :root {
+    --pd-blue: #19335A; --pd-pink: #E48091; --pd-light: #A4BEE4;
+    --pd-dog-main: #44BBD3; --pd-dog-highlight: #F1BFC8;
+    --pd-white: #FFFFFF; --pd-text-primary: #19335A; --pd-text-secondary: #5B6B7F;
+    --pd-base: #19335A; --pd-on-base: #FFFFFF; --pd-surface: #FFFFFF; --pd-accent: #E48091;
+    --pd-radius: 16px;
+    --pd-font-headline: 'Mindset Slim', 'Fredoka', 'Roboto', system-ui, sans-serif;
+    --pd-font-body: 'Roboto', system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--pd-base); color: var(--pd-on-base); font-family: var(--pd-font-body); min-height: 100vh; }
+
+  .wrap { max-width: 720px; margin: 0 auto; padding: 24px 20px 56px; }
+  header.top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .top img.logo { height: 40px; width: auto; display: block; }
+  .top .tag { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--pd-light); font-weight: 900; }
+
+  .hero { text-align: right; margin: 24px 0 20px; position: relative; }
+  .hero .pd-h { font-family: var(--pd-font-headline); text-transform: uppercase; line-height: .95; font-size: clamp(52px, 11vw, 96px); margin: 0; }
+  .hero .line-1 { display: inline-block; transform: rotate(-7.5deg); transform-origin: left center; }
+  .hero .line-2 { display: inline-block; transform: rotate(-3.5deg); transform-origin: left center; color: var(--pd-dog-main); }
+  .ribbon { display: inline-block; position: relative; z-index: 2; background: var(--pd-pink); color: var(--pd-blue); font-family: var(--pd-font-body); font-weight: 900; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; padding: 6px 14px; border-radius: 999px; transform: rotate(-4deg); margin-bottom: 46px; }
+  .hero .mascot { position: absolute; left: -6px; bottom: -14px; width: min(180px, 34vw); pointer-events: none; }
+  .hero .sub { color: var(--pd-light); font-size: 15px; margin-top: 14px; }
+  .hero .sub strong { color: var(--pd-white); font-weight: 900; }
+
+  .sheet { background: var(--pd-surface); color: var(--pd-text-primary); border-radius: var(--pd-radius); padding: 28px 26px; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  .progress { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .progress .label { font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--pd-text-secondary); white-space: nowrap; }
+  .bar { flex: 1; height: 8px; border-radius: 999px; background: #E7EDF5; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0%; background: var(--pd-dog-main); border-radius: 999px; transition: width .35s ease; }
+
+  .qtext { font-size: 19px; font-weight: 900; line-height: 1.35; margin: 0 0 18px; }
+  .opts { display: grid; gap: 10px; }
+  button.opt { text-align: left; font-family: var(--pd-font-body); font-size: 15.5px; line-height: 1.35; padding: 13px 16px; border-radius: 12px; border: 2px solid #D8E2EF; background: #F7FAFD; color: var(--pd-text-primary); cursor: pointer; transition: transform .08s ease, border-color .15s, background .15s; }
+  button.opt:hover:not(:disabled) { border-color: var(--pd-dog-main); transform: translateY(-1px); }
+  button.opt:disabled { cursor: default; opacity: .92; }
+  button.opt.correct { border-color: #2FA36B; background: #E8F7EF; }
+  button.opt.wrong { border-color: var(--pd-pink); background: #FBEDF0; }
+
+  .feedback { margin-top: 16px; padding: 13px 16px; border-radius: 12px; font-size: 14.5px; line-height: 1.45; display: none; }
+  .feedback.show { display: block; }
+  .feedback.good { background: #E8F7EF; color: #14532D; }
+  .feedback.bad { background: #FBEDF0; color: #7A2B3A; }
+  .feedback .hint { display: block; margin-top: 4px; color: var(--pd-text-secondary); }
+
+  .actions { margin-top: 18px; display: flex; justify-content: flex-end; }
+  .btn { font-family: var(--pd-font-body); font-weight: 900; font-size: 15px; letter-spacing: .02em; padding: 12px 26px; border-radius: 999px; border: none; cursor: pointer; background: var(--pd-blue); color: #fff; transition: transform .08s ease; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn--teal { background: var(--pd-dog-main); color: var(--pd-blue); }
+  .hidden { display: none !important; }
+
+  .result { text-align: center; }
+  .result .score { font-family: var(--pd-font-headline); text-transform: uppercase; font-size: clamp(56px, 13vw, 100px); line-height: 1; color: var(--pd-dog-main); display: inline-block; transform: rotate(-4deg); margin: 6px 0 2px; }
+  .result .verdict { font-size: 19px; font-weight: 900; margin: 10px 0 6px; }
+  .result .note { color: var(--pd-text-secondary); font-size: 14.5px; line-height: 1.5; }
+  .result .cta { margin-top: 20px; padding: 15px 18px; border-radius: 12px; background: var(--pd-blue); color: #fff; font-size: 15px; }
+  .result .cta strong { color: var(--pd-dog-highlight); }
+  .result .mascot-end { width: 130px; margin: 4px auto 0; display: block; }
+
+  footer { margin-top: 26px; text-align: center; color: var(--pd-light); font-size: 12px; line-height: 1.6; }
+  @media (max-width: 560px) { .hero .mascot { display: none; } .sheet { padding: 22px 18px; } }
+</style>
+</head>
+<body class="pd">
+<div class="wrap">
+
+  <header class="top">
+    <span class="pd-logo"><img class="logo" src="assets/logo/PetsDeli_logo_classic_white.svg" alt="Pets Deli"></span>
+    <span class="tag">AI Hour · off-week special</span>
+  </header>
+
+  <!-- Hero -->
+  <section id="hero" class="hero">
+    <img class="mascot" src="assets/illustrations/dog/hund-frenchie-transparent.svg" alt="">
+    <span class="ribbon">Optional homework 😉</span>
+    <h1 class="pd-h"><span class="line-1">AI Hour To Go</span><br><span class="line-2">The Quiz</span></h1>
+    <p class="sub">7 quick questions on this week's video. <strong>Zero pressure</strong> — you've got two weeks.</p>
+    <div class="actions"><button class="btn btn--teal" onclick="startQuiz()">Let's go 🐾</button></div>
+  </section>
+
+  <!-- Quiz -->
+  <section id="quiz" class="sheet hidden">
+    <div class="progress"><span class="label" id="plabel">Question 1 of 7</span><div class="bar"><i id="pbar"></i></div></div>
+    <p class="qtext" id="qtext"></p>
+    <div class="opts" id="opts"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="actions"><button class="btn hidden" id="nextBtn" onclick="nextQuestion()">Next</button></div>
+  </section>
+
+  <!-- Result -->
+  <section id="result" class="sheet result hidden">
+    <img class="mascot-end" src="assets/illustrations/dog/hund-frenchie-transparent.svg" alt="">
+    <div class="score" id="scoreLine"></div>
+    <p class="verdict" id="verdict"></p>
+    <p class="note" id="verdictNote"></p>
+    <div class="cta">The real AI Hour is back <strong>Friday, July 24</strong> — see you there! 🐾</div>
+    <div class="actions" style="justify-content:center"><button class="btn" onclick="location.reload()">Try again</button></div>
+  </section>
+
+  <footer>Made with NotebookLM + a little help from Agent K · internal &amp; unofficial · Pets Deli AI Hour</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+  { q: "Which AI model is the Visual Machine's default choice for the best composition and typography?",
+    a: ["Nano Banana Pro", "Nano Banana 2", "Flux 2 Pro", "Ideogram V3"],
+    hint: "It's the one that painted the famous 'melting dog'. 🫠" },
+  { q: "How do AI shopping agents differ from classic e-commerce chatbots?",
+    a: ["They act autonomously — evaluating options and completing transactions", "They only give scripted answers and category links", "They can only work inside a single brand's website", "They need manual user input for every single step"],
+    hint: "Think: from reactive assistance to independent execution." },
+  { q: "What do PD folks need switched on to reach the internal Visual Machine?",
+    a: ["Tailscale", "A public cloud subscription", "An ethernet cable straight into the server", "Photoshop, running in the background"],
+    hint: "A certain piece of networking software from the 'Your turn' section…" },
+  { q: "In OpenAI's 2026 lineup, which celestial name marks the flagship reasoning model?",
+    a: ["Sol", "Terra", "Luna", "Mythos"],
+    hint: "The brightest 'star' in our own solar system." },
+  { q: "Which new trick did Google's NotebookLM just learn?",
+    a: ["Exporting editable PowerPoint and Excel files", "Generating 3D models for printing", "Live satellite imaging", "Auto-deleting unverified sources"],
+    hint: "Research in, Microsoft Office formats out." },
+  { q: "Why do marketplaces like Amazon stay important even as AI shopping grows?",
+    a: ["They bring trust infrastructure — reviews, payment security", "They're the only places AI agents may search", "They always beat AI-recommended prices", "They ban AI agents from buying"],
+    hint: "What makes you feel safe before hitting 'buy'?" },
+  { q: "What is 'ChatGPT Work' built to do?",
+    a: ["Use your desktop and browser to run multi-step tasks", "Watch employee productivity via webcam", "Serve as a coding-only interface", "Replace your internet connection"],
+    hint: "Formerly living inside the 'Codex' app — now general-purpose." },
+];
+
+let order = [], idx = 0, score = 0, answered = false;
+
+function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function startQuiz() {
+  order = QUESTIONS.map(q => ({ ...q, opts: shuffle(q.a.map((t, i) => ({ t, correct: i === 0 }))) }));
+  idx = 0; score = 0;
+  document.getElementById('hero').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  render();
+}
+
+function render() {
+  answered = false;
+  const q = order[idx];
+  document.getElementById('plabel').textContent = `Question ${idx + 1} of ${order.length}`;
+  document.getElementById('pbar').style.width = `${(idx / order.length) * 100}%`;
+  document.getElementById('qtext').textContent = q.q;
+  const box = document.getElementById('opts'); box.innerHTML = '';
+  q.opts.forEach(o => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = o.t;
+    b.onclick = () => pick(b, o, q);
+    box.appendChild(b);
+  });
+  const fb = document.getElementById('feedback'); fb.className = 'feedback'; fb.innerHTML = '';
+  document.getElementById('nextBtn').classList.add('hidden');
+}
+
+function pick(btn, opt, q) {
+  if (answered) return; answered = true;
+  const fb = document.getElementById('feedback');
+  document.querySelectorAll('#opts .opt').forEach(b => { b.disabled = true; });
+  if (opt.correct) {
+    score++;
+    btn.classList.add('correct');
+    fb.className = 'feedback show good'; fb.innerHTML = '<strong>Correct!</strong> 🎉';
+  } else {
+    btn.classList.add('wrong');
+    [...document.querySelectorAll('#opts .opt')].find(b => q.opts.find(o => o.t === b.textContent)?.correct && b.textContent === q.opts.find(o => o.correct).t)?.classList.add('correct');
+    fb.className = 'feedback show bad';
+    fb.innerHTML = `<strong>Not quite.</strong><span class="hint">💡 ${q.hint}</span>`;
+  }
+  const nb = document.getElementById('nextBtn');
+  nb.textContent = idx === order.length - 1 ? 'See my score' : 'Next';
+  nb.classList.remove('hidden');
+}
+
+function nextQuestion() {
+  if (idx < order.length - 1) { idx++; render(); }
+  else showResult();
+}
+
+function showResult() {
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('result').classList.remove('hidden');
+  document.getElementById('scoreLine').textContent = `${score}/${order.length}`;
+  const v = document.getElementById('verdict'), n = document.getElementById('verdictNote');
+  if (score === 7)      { v.textContent = 'Certified AI Hour regular. 🏆'; n.textContent = 'Perfect score. Are you… the AI? Blink twice if you need help.'; }
+  else if (score >= 5)  { v.textContent = 'Impressive for an off week. 👏'; n.textContent = 'You clearly watched the video. Or you\'re a very good guesser — either way, we\'re proud.'; }
+  else if (score >= 3)  { v.textContent = 'Solid coffee-break knowledge. ☕'; n.textContent = 'Not bad at all. The video holds the missing answers — it\'s only a few minutes.'; }
+  else                  { v.textContent = 'Good news: rewatching is free. 😄'; n.textContent = 'The video is short, the coffee is hot, and nobody saw this score. Deal?'; }
+}
+</script>
+</body>
+</html>
